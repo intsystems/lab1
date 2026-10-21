@@ -125,3 +125,5 @@ if __name__ == "__main__":
         G,
         title='Computational graph: acoustic_scattering_maze',
     )
+    import matplotlib.pyplot as plt
+    plt.show()

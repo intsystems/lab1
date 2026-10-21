@@ -38,7 +38,6 @@ class GraphBuilder:
 
     def __init__(self) -> None:
         self._graph = nx.DiGraph()
-        self._counter = 0  # for auto-names, if not specified
 
     # ------------------------------------------------------------------
     # Adding nodes
@@ -108,7 +107,6 @@ class GraphBuilder:
         if name in self._graph:
             raise ValueError(f"A node named '{name}' already exists")
         self._graph.add_node(name, type=node_type, label=label, pos=pos)
-        self._counter += 1
         return name
 
     # ------------------------------------------------------------------
@@ -118,7 +116,7 @@ class GraphBuilder:
         """Returns the constructed graph."""
         if not nx.is_directed_acyclic_graph(self._graph):
             raise ValueError("The graph contains cycles — it is not a DAG")
-        return self._graph
+        return self._graph.copy()
 
     def summary(self) -> str:
         """Brief statistics on the graph."""
@@ -144,22 +142,22 @@ def visualize_graph(
     colors: Optional[Dict[str, str]] = None,
     sizes: Optional[Dict[str, int]] = None,
     show_legend: bool = True,
-) -> None:
+) -> plt.Figure:
     """Visualizes the graph with color coding by node types.
 
     The legend is placed to the right of the graph so as not to overlap the nodes.
     Fonts are enlarged for readability.
     """
-    colors = colors or DEFAULT_COLORS
-    sizes = sizes or DEFAULT_SIZES
-
-    fig, ax = plt.subplots(figsize=figsize)
+    colors = {**DEFAULT_COLORS, **(colors or {})}
+    sizes = {**DEFAULT_SIZES, **(sizes or {})}
 
     # All nodes must have positions
     pos = nx.get_node_attributes(G, 'pos')
     missing = [n for n in G.nodes() if n not in pos]
     if missing:
         raise ValueError(f"Nodes without positions: {missing}")
+
+    fig, ax = plt.subplots(figsize=figsize)
 
     node_colors = [
         colors.get(G.nodes[n].get('type', 'op'), '#95A5A6')
@@ -209,4 +207,4 @@ def visualize_graph(
     # Margin on the right for the legend
     plt.subplots_adjust(right=0.85)
     plt.tight_layout()
-    plt.show()
+    return fig
